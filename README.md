@@ -26,19 +26,16 @@ users, and sign-ups are limited to 20 an hour.
 
 ## Deploy
 
-There are two independent instances, each with its own users and drawings:
+The repo is set up for Vercel (web app) and Convex (backend):
 
-| | Web app (Vercel team) | Backend (Convex team) |
-| --- | --- | --- |
-| <https://diagrams.nebunova.cloud> | `cbarker-3437s-projects` | `first-ladybug-484` (`charlie-8b891`) |
-| <https://diagrams.nestracloud.net> | `mhbs-team-projects` | `coordinated-bullfrog-786` (`mhbs`), in the EU |
+1. Create a Convex project with a production deployment, and a deploy key for it.
+2. Import the repo in Vercel and add the key as the environment variable
+   `CONVEX_DEPLOY_KEY`, for Production only.
+3. Push to `main`.
 
-Pushing to `main` deploys **both**. In each, Vercel runs `pnpm run vercel-build`,
-which builds the web app and deploys the backend to Convex. Other branches are
-not deployed.
-
-Each Vercel project needs one environment variable, `CONVEX_DEPLOY_KEY`, for
-Production only: a deploy key of its Convex production deployment.
+Vercel runs `pnpm run vercel-build`, which builds the web app and deploys the
+backend along with it. Other branches are not deployed. Several Vercel projects
+can share the repo, each with a Convex deployment of its own.
 
 ## Backend API (`convex/`)
 
@@ -88,3 +85,7 @@ React; `src/Editor.tsx` shows how to connect them to `<Excalidraw>`.
   removed from the canvas, so that undo keeps working.
 - Single elements over 1 MB (an extremely long freehand stroke) are not saved.
   The app says so when it happens.
+
+## License
+
+[MIT](LICENSE)
