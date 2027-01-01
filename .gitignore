@@ -10,3 +10,4 @@ dist
 .idea
 test-results/
 playwright-report/
+.vercel/
