@@ -19,13 +19,17 @@ afterEach(() => {
  */
 async function upload(t: Backend, size = 10, type = "image/png") {
   return await t.run(async (ctx) => {
-    const id = await ctx.storage.store(new Blob([new Uint8Array(size)], { type }));
+    const id = await ctx.storage.store(
+      new Blob([new Uint8Array(size)], { type }),
+    );
     await (ctx.db as any).patch(id, { contentType: type });
     return id;
   });
 }
 const blobs = (t: Backend) =>
-  t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).length);
+  t.run(
+    async (ctx) => (await ctx.db.system.query("_storage").collect()).length,
+  );
 
 test("images are saved once and listed with a URL", async () => {
   const t = setup();
@@ -119,9 +123,9 @@ test("presence shows the others, with names that can't be faked", async () => {
     { name: "Visitor", selectedElementIds: ["e"] },
   ]);
   expect(JSON.stringify(seenByAlice)).not.toContain(g.sessionId);
-  expect(
-    await t.query(api.presence.list, { ...g, shareKey }),
-  ).toMatchObject([{ name: "alice" }]);
+  expect(await t.query(api.presence.list, { ...g, shareKey })).toMatchObject([
+    { name: "alice" },
+  ]);
 
   await t.mutation(api.presence.leave, g);
   expect(await alice.query(api.presence.list, a)).toEqual([]);
@@ -158,7 +162,10 @@ test("cursors need access and appear under the tab's public id", async () => {
       room: to,
       stream,
       samples: [
-        { t: 0, v: { x: 1, y: 2, tool: "pointer" as const, button: "up" as const } },
+        {
+          t: 0,
+          v: { x: 1, y: 2, tool: "pointer" as const, button: "up" as const },
+        },
       ],
       duration: 0,
     });

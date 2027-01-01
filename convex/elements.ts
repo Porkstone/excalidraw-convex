@@ -4,6 +4,7 @@ import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { drawingArgs, fail, requireEdit, requireView } from "./access";
 import { takeWithin } from "./bounded";
+import { callerKey, limit } from "./limits";
 import { sharedAppStateFields } from "./schema";
 
 // A Convex document is limited to 1 MiB, and the other fields need some room.
@@ -30,6 +31,8 @@ async function touch(ctx: MutationCtx, drawing: Doc<"drawings">) {
     await ctx.db.patch("drawings", drawing._id, { updatedAt: now });
   }
 }
+
+const byteLength = (text: string) => new TextEncoder().encode(text).length;
 
 /** Reads the fields the server needs out of an element's JSON. */
 function parseElement(data: string) {
@@ -73,7 +76,11 @@ function parseElement(data: string) {
  * which case it answers `reset: true` and the client must load from 0 again.
  */
 export const changes = query({
-  args: { ...drawingArgs, since: v.number(), prunedRev: v.optional(v.number()) },
+  args: {
+    ...drawingArgs,
+    since: v.number(),
+    prunedRev: v.optional(v.number()),
+  },
   returns: v.object({
     reset: v.boolean(),
     elements: v.array(v.string()),
@@ -131,7 +138,9 @@ export const push = mutation({
     tooLarge: v.array(v.string()),
   }),
   handler: async (ctx, args) => {
-    const { drawing } = await requireEdit(ctx, args);
+    const { drawing, userId } = await requireEdit(ctx, args);
+    const caller = await callerKey(ctx, userId);
+    await limit(ctx, "push", caller);
     if (args.elements.length > MAX_ELEMENTS_PER_PUSH) {
       fail(
         "INVALID_ARGUMENT",
@@ -142,19 +151,19 @@ export const push = mutation({
     const tooLarge: string[] = [];
     const now = Date.now();
     let rev = scene.rev;
+    let addedBytes = 0;
 
     for (const data of args.elements) {
       const incoming = parseElement(data);
-      if (new TextEncoder().encode(data).length > MAX_ELEMENT_BYTES) {
+      const bytes = byteLength(data);
+      if (bytes > MAX_ELEMENT_BYTES) {
         tooLarge.push(incoming.elementId);
         continue;
       }
       const stored = await ctx.db
         .query("elements")
         .withIndex("by_drawingId_and_elementId", (q) =>
-          q
-            .eq("drawingId", args.drawingId)
-            .eq("elementId", incoming.elementId),
+          q.eq("drawingId", args.drawingId).eq("elementId", incoming.elementId),
         )
         .unique();
       if (stored === null) {
@@ -165,6 +174,7 @@ export const push = mutation({
           rev: ++rev,
           updatedAt: now,
         });
+        addedBytes += bytes;
       } else if (
         incoming.version > stored.version ||
         (incoming.version === stored.version &&
@@ -176,8 +186,10 @@ export const push = mutation({
           rev: ++rev,
           updatedAt: now,
         });
+        addedBytes += Math.max(0, bytes - byteLength(stored.data));
       }
     }
+    await limit(ctx, "storedBytes", caller, addedBytes);
 
     if (rev !== scene.rev) {
       await ctx.db.patch("scenes", scene._id, { rev });
@@ -192,7 +204,8 @@ export const setAppState = mutation({
   args: { ...drawingArgs, appState: v.object(sharedAppStateFields) },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const { drawing } = await requireEdit(ctx, args);
+    const { drawing, userId } = await requireEdit(ctx, args);
+    await limit(ctx, "push", await callerKey(ctx, userId));
     if ((args.appState.viewBackgroundColor?.length ?? 0) > 100) {
       fail("INVALID_ARGUMENT", "Invalid background color");
     }

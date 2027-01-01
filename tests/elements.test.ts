@@ -63,6 +63,7 @@ test("repeating a push changes nothing", async () => {
   expect((await changes()).cursor).toBe(cursor);
 });
 
+// Takes a few seconds: convex-test is slow with this many documents.
 test("long drawings load in pages without gaps or repeats", async () => {
   const { push, changes } = await start();
   const ids = Array.from({ length: 2300 }, (_, i) => `e${i}`);
@@ -79,7 +80,7 @@ test("long drawings load in pages without gaps or repeats", async () => {
   }
   expect(seen).toEqual(ids);
   expect(pages).toBe(3);
-});
+}, 30_000);
 
 test("pages are also limited by size", async () => {
   const { push, changes } = await start();

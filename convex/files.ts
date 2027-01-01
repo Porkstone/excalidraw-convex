@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { drawingArgs, fail, requireEdit, requireView } from "./access";
+import { callerKey, checkLimit, limit } from "./limits";
 
 // Excalidraw's own limit for images.
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
@@ -26,7 +27,11 @@ export const generateUploadUrl = mutation({
   args: drawingArgs,
   returns: v.string(),
   handler: async (ctx, args) => {
-    await requireEdit(ctx, args);
+    const { userId } = await requireEdit(ctx, args);
+    const caller = await callerKey(ctx, userId);
+    await limit(ctx, "upload", caller);
+    // Say so before the upload, not after.
+    await checkLimit(ctx, "storedBytes", caller, MAX_FILE_BYTES);
     return await ctx.storage.generateUploadUrl();
   },
 });
@@ -51,7 +56,7 @@ export const save = mutation({
     }),
   ),
   handler: async (ctx, args) => {
-    await requireEdit(ctx, args);
+    const { userId } = await requireEdit(ctx, args);
     if (args.fileId === "" || args.fileId.length > 200) {
       fail("INVALID_ARGUMENT", "Invalid file id");
     }
@@ -96,6 +101,7 @@ export const save = mutation({
       return { ok: false as const, reason };
     }
 
+    await limit(ctx, "storedBytes", await callerKey(ctx, userId), upload.size);
     await ctx.db.insert("files", {
       drawingId: args.drawingId,
       fileId: args.fileId,
@@ -134,6 +140,8 @@ export const list = query({
         created: f._creationTime,
       })),
     );
-    return withUrls.flatMap((f) => (f.url === null ? [] : [{ ...f, url: f.url }]));
+    return withUrls.flatMap((f) =>
+      f.url === null ? [] : [{ ...f, url: f.url }],
+    );
   },
 });

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ConvexError } from "convex/values";
 import {
   useSignInWithUsernamePassword,
   useSignUpWithUsernamePassword,
@@ -8,7 +9,7 @@ import { api } from "../convex/_generated/api";
 const ERRORS: Record<string, string> = {
   USER_NOT_FOUND: "There is no account with this username.",
   INVALID_CREDENTIALS: "The password is wrong.",
-  RATE_LIMITED: "Too many attempts. Try again in a moment.",
+  RATE_LIMITED: "Too many attempts. Try again later.",
   USERNAME_TAKEN: "This username is taken.",
   PASSWORD_TOO_SHORT: "The password needs at least 10 characters.",
   PASSWORD_TOO_COMMON: "This password is too common.",
@@ -17,8 +18,12 @@ const ERRORS: Record<string, string> = {
 export function SignIn({ message }: { message?: string }) {
   const [isNew, setIsNew] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { signIn, pending: signingIn } = useSignInWithUsernamePassword(api.auth);
-  const { signUp, pending: signingUp } = useSignUpWithUsernamePassword(api.auth);
+  const { signIn, pending: signingIn } = useSignInWithUsernamePassword(
+    api.auth,
+  );
+  const { signUp, pending: signingUp } = useSignUpWithUsernamePassword(
+    api.auth,
+  );
   const pending = signingIn || signingUp;
 
   return (
@@ -34,7 +39,12 @@ export function SignIn({ message }: { message?: string }) {
         };
         const result = await (isNew ? signUp : signIn)(credentials);
         if (result.status === "error") {
-          const code = result.userError.error;
+          const { userError } = result;
+          const code =
+            userError.error === "OTHER_ERROR" &&
+            userError.cause instanceof ConvexError
+              ? userError.cause.data.code
+              : userError.error;
           setError(ERRORS[code] ?? `That didn’t work (${code}).`);
         }
       }}

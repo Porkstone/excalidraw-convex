@@ -21,10 +21,20 @@ pnpm build        # typecheck and build the app
 ```
 
 The end-to-end tests need `pnpm exec playwright install chromium` once, and
-leave test users and drawings behind in the deployment.
+leave test users and drawings behind in the deployment. Each run signs up four
+users, and sign-ups are limited to 20 an hour.
 
-To deploy: `pnpm exec convex deploy --cmd "pnpm build" --cmd-url-env-var-name VITE_CONVEX_URL`,
-then host `dist/` anywhere.
+## Deploy
+
+Production is at <https://first-ladybug-484.convex.site>. Convex hosts both the
+backend and the web app. To update both (PowerShell, in a window of its own, as
+the variable would also affect `pnpm dev`):
+
+```powershell
+$env:CONVEX_DEPLOYMENT='prod:first-ladybug-484'; pnpm run deploy
+```
+
+It has to be `pnpm run deploy`: plain `pnpm deploy` is a command of pnpm's own.
 
 ## Backend API (`convex/`)
 
@@ -48,6 +58,12 @@ settled by the rule Excalidraw itself uses (higher `version`, then lower
 `versionNonce`), on the server and in the clients, so everyone ends up with the
 same scene. Two people changing the *same* element at the same moment: one wins.
 
+**Rate limits.** See `convex/limits.ts`. Signed-in users are counted by account
+and guests by IP address. Sign-ups, new drawings, edits, uploads, cursors and the
+growth of stored data are all limited, with plenty of room for normal use. Over
+the limit, functions throw `RATE_LIMITED`; the app keeps unsaved edits and tries
+again.
+
 **Cleanup.** Daily crons delete drawings 30 days after they were trashed, traces
 of deleted elements after 7 days, and uploads that were never saved.
 
@@ -60,8 +76,9 @@ React; `src/Editor.tsx` shows how to connect them to `<Excalidraw>`.
 
 - Drawings are **not** end-to-end encrypted, unlike live sessions on
   excalidraw.com. Whoever runs the deployment can read them.
-- Apart from sign-in attempts, nothing is rate limited. Add
-  `@convex-dev/rate-limiter` before opening sign-up or edit links to the public.
+- Anyone can sign up. Rate limits apply to writes only: Convex has no way to
+  limit queries, so keep an eye on usage, or cap it with
+  `convex deployment usage-limits`.
 - Accounts have no email address, so there is no password reset.
 - An image stays stored until its drawing is deleted, even when it has been
   removed from the canvas, so that undo keeps working.

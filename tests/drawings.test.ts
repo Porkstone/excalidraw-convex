@@ -88,9 +88,7 @@ test("links that were revoked stay revoked", async () => {
   const { drawingId, shareKey } = await createDrawing(alice, "edit");
   for (const linkAccess of ["none", "edit"] as const) {
     await alice.mutation(api.drawings.setLinkAccess, { drawingId, linkAccess });
-    expect(
-      await t.query(api.drawings.get, { drawingId, shareKey }),
-    ).toBeNull();
+    expect(await t.query(api.drawings.get, { drawingId, shareKey })).toBeNull();
   }
 });
 

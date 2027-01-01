@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
 import batchedReplay from "@convex-dev/batched-replay/test";
+import rateLimiter from "@convex-dev/rate-limiter/test";
 import { registerCore, sessionIdentity } from "@convex-dev/auth/test";
 import { registerPassword } from "@convex-dev/auth/components/password/test";
 import { registerUsername } from "@convex-dev/auth/components/username/test";
@@ -16,9 +17,13 @@ export function setup() {
   registerPassword(t);
   registerUsername(t);
   batchedReplay.register(t);
+  rateLimiter.register(t);
   return t;
 }
-export type Backend = ReturnType<typeof setup>;
+export type Backend = Pick<
+  ReturnType<typeof setup>,
+  "query" | "mutation" | "run" | "withIdentity"
+>;
 
 export async function signUp(t: Backend, username: string) {
   const result = await t.mutation(api.auth.signUpWithUsernamePassword, {
@@ -49,7 +54,9 @@ export async function createDrawing(
   owner: Awaited<ReturnType<typeof signUp>>,
   linkAccess: "none" | "view" | "edit" = "none",
 ): Promise<{ drawingId: Id<"drawings">; shareKey: string }> {
-  const drawingId = await owner.mutation(api.drawings.create, { title: "Plan" });
+  const drawingId = await owner.mutation(api.drawings.create, {
+    title: "Plan",
+  });
   await owner.mutation(api.drawings.setLinkAccess, { drawingId, linkAccess });
   const drawing = await owner.query(api.drawings.get, { drawingId });
   return { drawingId, shareKey: drawing!.sharing!.shareKey };

@@ -4,6 +4,7 @@ import { components } from "./_generated/api";
 import type { DataModel } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { fail } from "./access";
+import { limit } from "./limits";
 import { getSession } from "./presence";
 
 export const vCursor = v.object({
@@ -48,6 +49,7 @@ export const { append, latest, history, streams } = exposeApi<
       sessionId: stream ?? "",
     });
     if (session === null) fail("NOT_FOUND", "Send a heartbeat first");
+    await limit(ctx, "cursor", session._id);
     return session._id;
   },
 });

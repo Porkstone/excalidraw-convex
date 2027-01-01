@@ -74,7 +74,8 @@ export default function Editor(props: Props) {
     };
   }, [convex, drawingId, shareKey, canEdit, onStatus, generation]);
 
-  if (error !== null) return <p className="notice">Could not load the drawing.</p>;
+  if (error !== null)
+    return <p className="notice">Could not load the drawing.</p>;
   if (loaded === null) return <p className="notice">Loading…</p>;
   return (
     <LoadedEditor
@@ -110,7 +111,9 @@ function LoadedEditor({
     onEditor(editor);
     scene.attach(editor);
     // For the end-to-end tests.
-    if (import.meta.env.DEV) Object.assign(window, { excalidraw: editor });
+    if (import.meta.env.DEV || import.meta.env.VITE_E2E) {
+      Object.assign(window, { excalidraw: editor });
+    }
   }, [editor, scene]);
 
   const remoteFiles = useQuery(api.files.list, access);
@@ -135,10 +138,13 @@ function LoadedEditor({
     const ids = Object.keys(appState.selectedElementIds).sort();
     if (selfId === null || ids.join() === selection.current) return;
     selection.current = ids.join();
-    void select({
+    select({
       drawingId: access.drawingId,
       sessionId,
       selectedElementIds: ids,
+    }).catch(() => {
+      // Most likely too many at once. Send it with the next change.
+      selection.current = "";
     });
   };
 

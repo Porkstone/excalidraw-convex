@@ -16,6 +16,7 @@ import type * as cursors from "../cursors.js";
 import type * as drawings from "../drawings.js";
 import type * as elements from "../elements.js";
 import type * as files from "../files.js";
+import type * as limits from "../limits.js";
 import type * as maintenance from "../maintenance.js";
 import type * as presence from "../presence.js";
 import type * as users from "../users.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   drawings: typeof drawings;
   elements: typeof elements;
   files: typeof files;
+  limits: typeof limits;
   maintenance: typeof maintenance;
   presence: typeof presence;
   users: typeof users;
@@ -67,8 +69,10 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
+  staticHosting: import("@convex-dev/static-hosting/_generated/component.js").ComponentApi<"staticHosting">;
   auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
   authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
   authUsername: import("@convex-dev/auth/components/username/_generated/component.js").ComponentApi<"authUsername">;
   batchedReplay: import("@convex-dev/batched-replay/_generated/component.js").ComponentApi<"batchedReplay">;
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
 };

@@ -6,6 +6,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import { fail, getAccess, requireOwner, requireUserId } from "./access";
+import { callerKey, limit } from "./limits";
 import { vLinkAccess } from "./schema";
 
 const MAX_TITLE_LENGTH = 200;
@@ -13,7 +14,10 @@ const MAX_TITLE_LENGTH = 200;
 function cleanTitle(title: string): string {
   const trimmed = title.trim();
   if (trimmed.length > MAX_TITLE_LENGTH) {
-    fail("INVALID_ARGUMENT", `Titles are limited to ${MAX_TITLE_LENGTH} characters`);
+    fail(
+      "INVALID_ARGUMENT",
+      `Titles are limited to ${MAX_TITLE_LENGTH} characters`,
+    );
   }
   return trimmed === "" ? "Untitled" : trimmed;
 }
@@ -27,6 +31,7 @@ export const create = mutation({
   returns: v.id("drawings"),
   handler: async (ctx, args) => {
     const ownerId = await requireUserId(ctx);
+    await limit(ctx, "createDrawing", await callerKey(ctx, ownerId));
     const drawingId = await ctx.db.insert("drawings", {
       ownerId,
       title: cleanTitle(args.title ?? ""),

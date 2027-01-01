@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { callerKey, limit } from "./limits";
 
 export type Role = "owner" | "editor" | "viewer";
 
@@ -13,10 +14,7 @@ export const drawingArgs = {
 };
 
 export type ErrorCode =
-  | "NOT_SIGNED_IN"
-  | "NOT_FOUND"
-  | "READ_ONLY"
-  | "INVALID_ARGUMENT";
+  "NOT_SIGNED_IN" | "NOT_FOUND" | "READ_ONLY" | "INVALID_ARGUMENT";
 
 export function fail(code: ErrorCode, message: string): never {
   throw new ConvexError({ code, message });
@@ -37,16 +35,20 @@ export async function requireUserId(
 export async function getAccess(
   ctx: QueryCtx | MutationCtx,
   args: { drawingId: Id<"drawings">; shareKey?: string },
-): Promise<{ drawing: Doc<"drawings">; role: Role } | null> {
+): Promise<{
+  drawing: Doc<"drawings">;
+  role: Role;
+  userId: Id<"users"> | null;
+} | null> {
   const drawing = await ctx.db.get("drawings", args.drawingId);
   if (drawing === null || drawing.trashedAt !== undefined) return null;
-  if ((await getAuthUserId(ctx)) === drawing.ownerId) {
-    return { drawing, role: "owner" };
-  }
+  const userId = await getAuthUserId(ctx);
+  if (userId === drawing.ownerId) return { drawing, role: "owner", userId };
   if (drawing.linkAccess === "none" || args.shareKey !== drawing.shareKey) {
     return null;
   }
-  return { drawing, role: drawing.linkAccess === "edit" ? "editor" : "viewer" };
+  const role = drawing.linkAccess === "edit" ? "editor" : "viewer";
+  return { drawing, role, userId };
 }
 
 /** "Doesn't exist" and "not yours" are deliberately the same error. */
@@ -70,10 +72,11 @@ export async function requireEdit(
 
 /** For managing the drawing itself. Also finds trashed drawings. */
 export async function requireOwner(
-  ctx: QueryCtx | MutationCtx,
+  ctx: MutationCtx,
   drawingId: Id<"drawings">,
 ): Promise<Doc<"drawings">> {
   const userId = await requireUserId(ctx);
+  await limit(ctx, "manageDrawing", await callerKey(ctx, userId));
   const drawing = await ctx.db.get("drawings", drawingId);
   if (drawing === null || drawing.ownerId !== userId) {
     fail("NOT_FOUND", "Drawing not found");

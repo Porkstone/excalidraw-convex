@@ -2,8 +2,12 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { components } from "./_generated/api";
 import { internalMutation, query } from "./_generated/server";
+import { ipKey, limit } from "./limits";
 
-/** Called by Convex Auth when someone signs up. */
+/**
+ * Called by Convex Auth when someone signs up, once the input has been found
+ * valid and before the password is hashed. Throwing rejects the sign-up.
+ */
 export const createUser = internalMutation({
   args: {
     method: v.object({
@@ -12,7 +16,11 @@ export const createUser = internalMutation({
     }),
   },
   returns: v.id("users"),
-  handler: async (ctx) => await ctx.db.insert("users", {}),
+  handler: async (ctx) => {
+    await limit(ctx, "signUp", await ipKey(ctx));
+    await limit(ctx, "signUpTotal");
+    return await ctx.db.insert("users", {});
+  },
 });
 
 export const me = query({

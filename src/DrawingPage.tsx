@@ -46,9 +46,11 @@ export function DrawingPage(props: { drawingId: string; shareKey?: string }) {
             ? "Offline"
             : !canEdit
               ? "View only"
-              : { saved: "Saved", saving: "Saving…", error: "Not saved, retrying…" }[
-                  status
-                ]}
+              : {
+                  saved: "Saved",
+                  saving: "Saving…",
+                  error: "Not saved, retrying…",
+                }[status]}
         </span>
         <span className="spacer" />
         {!isAuthenticated && (
@@ -63,7 +65,9 @@ export function DrawingPage(props: { drawingId: string; shareKey?: string }) {
             }}
           />
         )}
-        {drawing.sharing && <Share drawing={drawing} sharing={drawing.sharing} />}
+        {drawing.sharing && (
+          <Share drawing={drawing} sharing={drawing.sharing} />
+        )}
       </header>
       <main>
         <Suspense fallback={<p className="notice">Loading…</p>}>

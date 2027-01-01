@@ -123,7 +123,7 @@ export class SceneSync {
     this.unsubscribe?.();
     window.removeEventListener("beforeunload", this.onBeforeUnload);
     if (this.editor !== null) {
-      for (let batch; (batch = this.takeUnsynced()).length > 0; ) {
+      for (let batch; (batch = this.takeUnsynced()).length > 0;) {
         for (const e of batch) this.synced.set(e.id, e.key);
         void this.push(batch).catch(console.error);
       }
@@ -226,9 +226,7 @@ export class SceneSync {
     const synced = this.synced.get(e.id);
     if (synced === keyOf(e)) return false;
     // Nobody needs to know about elements that came and went unseen.
-    return (
-      synced !== undefined || !(e.isDeleted || isInvisiblySmallElement(e))
-    );
+    return synced !== undefined || !(e.isDeleted || isInvisiblySmallElement(e));
   };
 
   private isDirty() {

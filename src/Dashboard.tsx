@@ -39,12 +39,18 @@ export function Dashboard() {
         </button>
       </nav>
       {status !== "LoadingFirstPage" && results.length === 0 && (
-        <p className="muted">{trashed ? "The trash is empty." : "No drawings yet."}</p>
+        <p className="muted">
+          {trashed ? "The trash is empty." : "No drawings yet."}
+        </p>
       )}
       <ul>
         {results.map((d) => (
           <li key={d._id}>
-            {trashed ? <span>{d.title}</span> : <a href={`#/d/${d._id}`}>{d.title}</a>}
+            {trashed ? (
+              <span>{d.title}</span>
+            ) : (
+              <a href={`#/d/${d._id}`}>{d.title}</a>
+            )}
             <span className="muted">
               {d.linkAccess !== "none" && "Shared · "}
               {new Date(d.updatedAt).toLocaleString()}

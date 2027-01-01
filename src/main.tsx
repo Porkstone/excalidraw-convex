@@ -23,9 +23,7 @@ function App() {
   // In the hash, the share key never reaches a server log.
   const [, page, drawingId, shareKey] = hash.split("/");
   if (page === "d" && drawingId) {
-    return (
-      <DrawingPage key={hash} drawingId={drawingId} shareKey={shareKey} />
-    );
+    return <DrawingPage key={hash} drawingId={drawingId} shareKey={shareKey} />;
   }
   return isAuthenticated ? <Dashboard /> : <SignIn />;
 }

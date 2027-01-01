@@ -58,7 +58,9 @@ const scene = (page: Page) =>
   page.evaluate(() =>
     window.excalidraw
       .getSceneElements()
-      .map((e) => `${e.type} ${Math.round(e.x)},${Math.round(e.y)} ${e.version}`)
+      .map(
+        (e) => `${e.type} ${Math.round(e.x)},${Math.round(e.y)} ${e.version}`,
+      )
       .sort(),
   );
 const types = (page: Page) =>
@@ -87,10 +89,7 @@ test("two people draw together, one of them without an account", async ({
   await expect.poll(() => types(guest)).toEqual(["rectangle"]);
 
   // Edits travel both ways, also when made at the same time.
-  await Promise.all([
-    draw(alice, "o", 400, 500),
-    draw(guest, "d", 800, 300),
-  ]);
+  await Promise.all([draw(alice, "o", 400, 500), draw(guest, "d", 800, 300)]);
   await expect
     .poll(() => types(alice))
     .toEqual(["diamond", "ellipse", "rectangle"]);
