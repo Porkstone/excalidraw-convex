@@ -17,9 +17,6 @@ importers:
       '@convex-dev/rate-limiter':
         specifier: ^0.5.0
         version: 0.5.0(@typescript/typescript6@6.0.2)(convex@1.52.0(react@19.3.1))(prettier@3.10.3)(react@19.3.1)
-      '@convex-dev/static-hosting':
-        specifier: ^0.2.2
-        version: 0.2.2(convex@1.52.0(react@19.3.1))(react@19.3.1)
       '@excalidraw/excalidraw':
         specifier: ^0.18.1
         version: 0.18.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -151,13 +148,6 @@ packages:
     peerDependenciesMeta:
       react:
         optional: true
-
-  '@convex-dev/static-hosting@0.2.2':
-    resolution: {integrity: sha512-lLg3RIlRN3JazGrQPhGUJZm1zD986JKunnM7XFZsGcZfULN8CFByXaHzphPq7WRq3BBo8IbOxum9RhrsVrwpAA==}
-    hasBin: true
-    peerDependencies:
-      convex: ^1.37.0
-      react: ^18.3.1 || ^19.0.0
 
   '@edge-runtime/primitives@6.0.0':
     resolution: {integrity: sha512-FqoxaBT+prPBHBwE1WXS1ocnu/VLTQyZ6NMUBAdbP7N2hsFTTxMC/jMu2D/8GAlMQfxeuppcPuCUk/HO3fpIvA==}
@@ -2210,11 +2200,6 @@ snapshots:
       - prettier
       - typescript
       - zod
-
-  '@convex-dev/static-hosting@0.2.2(convex@1.52.0(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      convex: 1.52.0(react@19.3.1)
-      react: 19.3.1
 
   '@edge-runtime/primitives@6.0.0': {}
 

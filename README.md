@@ -26,15 +26,13 @@ users, and sign-ups are limited to 20 an hour.
 
 ## Deploy
 
-Production is at <https://first-ladybug-484.convex.site>. Convex hosts both the
-backend and the web app. To update both (PowerShell, in a window of its own, as
-the variable would also affect `pnpm dev`):
+Production is at <https://excalidraw-convex.vercel.app>. Pushing to `main`
+deploys it: Vercel runs `pnpm run vercel-build`, which builds the web app and
+deploys the backend to Convex (`first-ladybug-484`). Other branches are not
+deployed.
 
-```powershell
-$env:CONVEX_DEPLOYMENT='prod:first-ladybug-484'; pnpm run deploy
-```
-
-It has to be `pnpm run deploy`: plain `pnpm deploy` is a command of pnpm's own.
+Vercel needs one environment variable, `CONVEX_DEPLOY_KEY`, for Production only:
+a deploy key of the Convex production deployment.
 
 ## Backend API (`convex/`)
 
