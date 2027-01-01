@@ -1,0 +1,128 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1b1b1f;
+  --accent: #6965db;
+  --line: #e0e0e6;
+  --muted: #6b6b76;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: var(--accent);
+}
+.muted {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.spacer {
+  flex: 1;
+}
+.notice {
+  padding: 2rem;
+  text-align: center;
+}
+
+.dashboard button,
+.sign-in button,
+.drawing > header :is(button, select, input) {
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+.dashboard button,
+.sign-in button,
+.drawing > header button {
+  cursor: pointer;
+}
+.dashboard button.primary,
+.sign-in button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.sign-in button.link {
+  border: none;
+  color: var(--accent);
+}
+
+.sign-in {
+  max-width: 20rem;
+  margin: 15vh auto 0;
+  padding: 0 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.sign-in label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+.sign-in input {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.sign-in [role="alert"] {
+  margin: 0;
+  color: #c92a2a;
+}
+
+.dashboard {
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.dashboard header,
+.dashboard nav,
+.dashboard li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.dashboard ul {
+  list-style: none;
+  padding: 0;
+}
+.dashboard li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.dashboard li > :first-child {
+  flex: 1;
+  min-width: 10rem;
+  overflow-wrap: anywhere;
+}
+
+.drawing {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.drawing > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.drawing > header .title {
+  border-color: transparent;
+  font-weight: 600;
+}
+.drawing > header .title:is(:hover, :focus) {
+  border-color: var(--line);
+}
+.drawing > main {
+  flex: 1;
+  min-height: 0;
+}
