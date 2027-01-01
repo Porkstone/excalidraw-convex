@@ -26,7 +26,7 @@ users, and sign-ups are limited to 20 an hour.
 
 ## Deploy
 
-Production is at <https://excalidraw-convex.vercel.app>. Pushing to `main`
+Production is at <https://diagrams.nebunova.cloud>. Pushing to `main`
 deploys it: Vercel runs `pnpm run vercel-build`, which builds the web app and
 deploys the backend to Convex (`first-ladybug-484`). Other branches are not
 deployed.
